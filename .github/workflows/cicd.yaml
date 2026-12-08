@@ -317,31 +317,35 @@ jobs:
       # VERIFY DEPLOYMENT
       # ----------------------------------------
 
+      # ----------------------------------------
+      # VERIFY DEPLOYMENT
+      # ----------------------------------------
+
       - name: Verify Deployment
-  run: |
-    set -euo pipefail
+        run: |
+          set -euo pipefail
 
-    echo "Waiting for FastAPI..."
+          echo "Waiting for FastAPI..."
 
-    for i in {1..30}; do
-      if curl --silent --show-error --fail \
-        --max-time 10 \
-        http://127.0.0.1:8000/ > /dev/null; then
+          for i in {1..30}; do
+            if curl --silent --show-error --fail \
+              --max-time 10 \
+              http://127.0.0.1:8000/ > /dev/null; then
 
-        echo "FastAPI is responding successfully"
-        exit 0
-      fi
+              echo "FastAPI is responding successfully"
+              exit 0
+            fi
 
-      echo "Attempt $i failed. Retrying in 2 seconds..."
-      sleep 2
-    done
+            echo "Attempt $i failed. Retrying in 2 seconds..."
+            sleep 2
+          done
 
-    echo "::error::FastAPI did not respond successfully"
+          echo "::error::FastAPI did not respond successfully"
 
-    docker ps -a
-    docker logs --tail 200 atlas-enterprise-ai
+          docker ps -a
+          docker logs --tail 200 atlas-enterprise-ai
 
-    exit 1
+          exit 1
 
       # ----------------------------------------
       # CLEANUP
