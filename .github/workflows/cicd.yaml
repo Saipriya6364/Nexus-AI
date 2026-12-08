@@ -318,27 +318,30 @@ jobs:
       # ----------------------------------------
 
       - name: Verify Deployment
-        run: |
-          set -euo pipefail
+  run: |
+    set -euo pipefail
 
-          sleep 10
+    echo "Waiting for FastAPI..."
 
-          if ! docker inspect \
-            -f '{{.State.Running}}' \
-            atlas-enterprise-ai | grep -qx true; then
+    for i in {1..30}; do
+      if curl --silent --show-error --fail \
+        --max-time 10 \
+        http://127.0.0.1:8000/ > /dev/null; then
 
-            echo "::error::Container is not running"
-            docker logs --tail 100 atlas-enterprise-ai
-            exit 1
-          fi
+        echo "FastAPI is responding successfully"
+        exit 0
+      fi
 
-          curl --fail --silent --show-error \
-            --retry 5 \
-            --retry-delay 3 \
-            http://127.0.0.1:8000/ \
-            > /dev/null
+      echo "Attempt $i failed. Retrying in 2 seconds..."
+      sleep 2
+    done
 
-          echo "Atlas Enterprise AI deployed successfully"
+    echo "::error::FastAPI did not respond successfully"
+
+    docker ps -a
+    docker logs --tail 200 atlas-enterprise-ai
+
+    exit 1
 
       # ----------------------------------------
       # CLEANUP
